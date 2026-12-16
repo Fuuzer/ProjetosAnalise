@@ -27,10 +27,10 @@ RELATORIOS = [  # relatório, abas, filtros
     ('Preço de Transferência - LCA', 'LCA - Liquidez',
      'Igual ao de Poupança, com Versão v_original_lca'),
     ('Precificação - Extrato', 'Precificação',
-     'Ano 2026 | Mês: um por vez | Entidade: Remover a Cooperativa Total, pesquisar "SICREDI" e clicar em Adicionar | '
-     'Produtos: trocar "Membros" por "+ Descendentes", desmarcar Total Produtos e Serviços e marcar Poupança, Crédito Rural e Letras de Crédito '
-     '(os três; sem Letras de Crédito somem Remuneração LCA, FGCoop LCA, Cartão Poupança e Transfer de LCA) | '
-     'Conta: Remuneração Líquida | Empresa Total Empresas | Métrica Extrato | Versão Fechado | Exportar > Dados > CSV'),
+     'Ano 2026 | Mês: o mês novo + o anterior (conferência) | Entidade: Remover a Cooperativa Total, pesquisar "SICREDI" e clicar em Adicionar | '
+     'Produtos: deixar Total Produtos e Serviços e trocar "Membros" por "+ Descendentes" (TODOS os produtos; não escolher grupos) | '
+     'Conta: SOMENTE Remuneração Líquida (Conta = Tudo deixa o arquivo 2,5x maior e demorado) | Empresa Total Empresas | Métrica Extrato | '
+     'Versão Fechado | Exportar > Dados > CSV (referência: set+out/26 deu ~21 MB, 225 produtos)'),
 ]
 
 
