@@ -23,7 +23,12 @@ TRANSF = [
     ('TRANSFER COOPS',      'PlnView / _Transf_', 'EssbaseCluster-1', ['B', 'C'], ['v_original_poup', 'Realizado'], ['Saldo Médio'], 'full', 5),
 ]
 ap = argparse.ArgumentParser(); ap.add_argument('frame_dir'); ap.add_argument('--saida', required=True); ap.add_argument('--ate')
+ap.add_argument('--desde', action='append', default=[], help='ABA=mm/aaaa: primeiro mês da grade dessa aba')
+ap.add_argument('--extra', action='append', default=[], help='ABA=mm/aaaa=NOME: aba extra de teste começando nesse mês')
+ap.add_argument('--so', action='append', default=[], help='gera só estas abas')
 a = ap.parse_args(); B = a.frame_dir
+DESDE = {k: parse_ym(v) for k, v in (x.split('=', 1) for x in a.desde)}
+EXTRA = [(x.split('=')[0], parse_ym(x.split('=')[1]), x.split('=')[2]) for x in a.extra]
 ult = ultimo_mes(B); last = max(v for v in ult.values() if v)
 fim = parse_ym(a.ate) if a.ate else ym(last // 12, 12)
 
@@ -32,14 +37,20 @@ wk = wb.create_sheet('Chaves')
 for j, t in enumerate(['Aba', 'Linha na grade', 'Linha no Frame', 'Rótulo 1', 'Rótulo 2', 'Rótulo 3']):
     wk.cell(row=1, column=1 + j, value=t).font = Font(bold=True)
 kr = 2; resumo = []
-for name, cubo, server, keys, pov, extra, estilo, first in CONSULTA + TRANSF:
+LISTA = []
+for spec in CONSULTA + TRANSF:
+    if a.so and spec[0] not in a.so: continue
+    LISTA.append((spec[0], spec, DESDE.get(spec[0])))
+    for aba, ini_x, nome_x in EXTRA:
+        if aba == spec[0]: LISTA.append((nome_x, spec, ini_x))
+for titulo, (name, cubo, server, keys, pov, extra, estilo, first), ini_forcado in LISTA:
     H, yrow = source_headers(B, name)
-    ini = min(H.values()); meses = list(range(ini, fim + 1))
+    ini = ini_forcado or min(H.values()); meses = list(range(ini, fim + 1))
     hc = load_rows(B, name, f'A1:FZ{yrow + 1}')
     nomes = {}
     for k, m0 in H.items(): nomes.setdefault(m0 % 12, hc[yrow + 1][k])
     rows = load_rows(B, name, 'A1:F40000')
-    ws = wb.create_sheet(name); nk = len(keys); d0 = nk + 1; hdr = 3 + len(extra)
+    ws = wb.create_sheet(titulo); nk = len(keys); d0 = nk + 1; hdr = 3 + len(extra)
     for i, m in enumerate(pov): ws.cell(row=1, column=d0 + i, value=m)
     for j, m in enumerate(meses):
         ws.cell(row=2, column=d0 + j, value=str(m // 12))
@@ -53,13 +64,15 @@ for name, cubo, server, keys, pov, extra, estilo, first in CONSULTA + TRANSF:
         vals = [rows[r].get(k) for k in keys]
         if any(v is None or not isinstance(v, str) or not v.strip() for v in vals): continue
         for i, v in enumerate(vals): ws.cell(row=r_out, column=1 + i, value=v).number_format = '@'
-        for j, v in enumerate([name, r_out, r] + vals): wk.cell(row=kr, column=1 + j, value=v)
-        kr += 1; r_out += 1; n += 1
+        if titulo == name:
+            for j, v in enumerate([name, r_out, r] + vals): wk.cell(row=kr, column=1 + j, value=v)
+            kr += 1
+        r_out += 1; n += 1
     for rr in range(1, hdr + 1):
         for cc in range(1, d0 + max(len(pov), len(meses))): ws.cell(row=rr, column=cc).number_format = '@'
     for i in range(nk): ws.column_dimensions[L(1 + i)].width = 34 if i == 0 else 28
     ws.freeze_panes = ws.cell(row=hdr + 1, column=d0)
-    resumo.append((name, cubo, server, f'{ym2str(meses[0])} a {ym2str(meses[-1])}', len(meses), n, hdr + n,
+    resumo.append((titulo, cubo, server, f'{ym2str(meses[0])} a {ym2str(meses[-1])}', len(meses), n, hdr + n,
                    L(d0), L(d0 + len(meses) - 1)))
 
 b = Font(bold=True); h1 = Font(bold=True, size=13); fill = PatternFill('solid', fgColor='DDEBF7')
@@ -89,6 +102,7 @@ for t, f in txt:
     if f: c.font = f
     r += 1
 cab = ['Aba', 'Aplicação / Cubo', 'Servidor', 'Meses', 'Nº meses', 'Linhas', 'Última linha', '1ª col. mês', 'Última col. mês', 'Resultado do teste']
+# tamanho da grade (células de dado) ajuda a achar o limite do servidor
 for j, t in enumerate(cab):
     c = ws0.cell(row=r, column=1 + j, value=t); c.font = b; c.fill = fill
 for row in resumo:
