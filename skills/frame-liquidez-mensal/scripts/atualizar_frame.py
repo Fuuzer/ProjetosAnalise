@@ -61,7 +61,7 @@ for k, d in REL.items():
     if d: P(f'Relatório {k}: {len(d)} valores, meses {sorted({ym2str(x[2]) for x in d})}')
 
 
-def tol(x): return max(0.5, 1e-6 * abs(x))
+def tol(x): return max(0.005, 1e-7 * abs(x))
 
 
 def valores_relatorio(name, meses_alvo):
