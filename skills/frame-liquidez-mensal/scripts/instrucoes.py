@@ -23,12 +23,13 @@ ABAS = [  # aba, aplicação/cubo, servidor
 RELATORIOS = [  # relatório, abas, filtros
     ('Preço de Transferência - Poupança', 'Poupança - Liquidez e TRANSFER COOPS',
      'Ano 2026 | Mês: o mês novo + o anterior (conferência) | Entidade: Níveis Gen2, Gen3, Gen4 | Conta: Níveis Gen1 a Gen9 (todos) | '
-     'Versão v_original_poup | Cenário Realizado | Métrica Saldo Médio | Exportar > Dados > CSV'),
+     'Versão v_transfer_poup (conferida em out/26: 100% igual ao Frame) | Cenário Realizado | Métrica Saldo Médio | Exportar > Dados > CSV'),
     ('Preço de Transferência - LCA', 'LCA - Liquidez',
      'Igual ao de Poupança, com Versão v_original_lca'),
     ('Precificação - Extrato', 'Precificação',
      'Ano 2026 | Mês: um por vez | Entidade: Remover a Cooperativa Total, pesquisar "SICREDI" e clicar em Adicionar | '
-     'Produtos: trocar "Membros" por "+ Descendentes", desmarcar Total Produtos e Serviços e marcar Poupança, Crédito Rural e Letras de Crédito | '
+     'Produtos: trocar "Membros" por "+ Descendentes", desmarcar Total Produtos e Serviços e marcar Poupança, Crédito Rural e Letras de Crédito '
+     '(os três; sem Letras de Crédito somem Remuneração LCA, FGCoop LCA, Cartão Poupança e Transfer de LCA) | '
      'Conta: Remuneração Líquida | Empresa Total Empresas | Métrica Extrato | Versão Fechado | Exportar > Dados > CSV'),
 ]
 
@@ -76,6 +77,8 @@ def linhas(situacao):
     for r in RELATORIOS: T(*r)
     T('   Conferência antes de enviar: aparecem os meses pedidos, várias cooperativas (ex.: "0902 - SICREDI PANTANAL MS"), linhas como "Captação Poupança",')
     T('   "AG - Superavit", "NC - Receita EQ Própria" (Poupança) e "Remuneração LCA" (Precificação). Arquivo de ~100 KB costuma ser filtro errado.')
+    T('   Centrais (1000, 2000, 7000, 8000, 9000): o relatório de Poupança não traz centrais; o Claude calcula pela soma das cooperativas de cada central')
+    T('   (regra conferida em set e out/26: 100% igual). Crédito EQ/Não EQ Fonte Terceiros das centrais fica somado na linha "Fonte Própria", como no cubo.')
     T('')
     T('5. AVANÇAR O PAINEL PARA O MÊS NOVO')
     T('   O retrieve traz os dados de todos os meses até dezembro, mas o painel e os gráficos mostram até o último mês fechado (data-base).')
@@ -120,5 +123,9 @@ if __name__ == '__main__':
     if a.planilha: planilha(L, a.planilha); print('gravado', a.planilha)
     if a.frame:
         from adaptar_ao_retrieve import add_sheet, sheet_xml
-        add_sheet(a.frame, 'INSTRUÇÕES', sheet_xml(para_aba(L), {'A': 34, 'B': 34, 'C': 120}))
+        xml = sheet_xml(para_aba(L), {'A': 34, 'B': 34, 'C': 120})
+        import xl
+        sm = xl.sheetmap(a.frame)
+        if 'INSTRUÇÕES' in sm: open(sm['INSTRUÇÕES'], 'w', encoding='utf8').write(xml); print('aba INSTRUÇÕES substituída'); sys.exit()
+        add_sheet(a.frame, 'INSTRUÇÕES', xml)
         print('aba INSTRUÇÕES criada em', a.frame)

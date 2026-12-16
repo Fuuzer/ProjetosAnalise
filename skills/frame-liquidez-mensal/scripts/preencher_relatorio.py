@@ -18,6 +18,7 @@ KEYS = {  # aba: (aba K_, coluna entidade, coluna descrição, 1a linha)
     'Poupança - Liquidez': ('K_Poupança', 'B', 'D', 4),
     'LCA - Liquidez': ('K_LCA', 'B', 'C', 4),
     'TRANSFER COOPS': ('K_TRANSFER', 'B', 'C', 5),
+    'Precificação': (None, 'B', 'C', 10),          # sem aba K_: chaves na própria aba
 }
 ap = argparse.ArgumentParser(); ap.add_argument('frame_dir'); ap.add_argument('--aba', required=True)
 ap.add_argument('--tipo', required=True, choices=['poup', 'lca', 'prec']); ap.add_argument('--csv', nargs='+', required=True)
@@ -26,10 +27,25 @@ a = ap.parse_args(); B = a.frame_dir; aba = a.aba
 meses = [parse_ym(m) for m in a.meses]
 d = le_precificacao(a.csv) if a.tipo == 'prec' else le_transfer(a.csv)
 kname, ecol, dcol, first = KEYS[aba]
+kname = kname or aba
 ents_m = collections.defaultdict(set); descs_m = collections.defaultdict(set)
 for (e, ds, m) in d: ents_m[m].add(e); descs_m[m].add(ds)
 by4 = index_por_codigo({k[0] for k in d})
-H, _ = source_headers(B, aba); inv = {v: k for k, v in H.items()}
+H, yrow = source_headers(B, aba); inv = {v: k for k, v in H.items()}
+# mês novo logo após o último: cria a coluna copiando o cabeçalho da última
+for m in sorted(meses):
+    if m not in inv and m == max(H.values()) + 1:
+        lc = max(H, key=lambda k: H[k]); nc = L(CI(lc) + 1)
+        hc = load_rows(B, aba, f'A1:{lc}{yrow + 3}')
+        nomes = {}
+        for k, mm in H.items(): nomes.setdefault(mm % 12, hc[yrow + 1][k])
+        sh0 = Sheet(xl.sheetmap(B)[aba])
+        sh0.set_value(f'{nc}{yrow}', str(m // 12) if isinstance(hc[yrow][lc], str) else m // 12, style=sh0.get_style(f'{lc}{yrow}'))
+        sh0.set_value(f'{nc}{yrow + 1}', nomes.get(m % 12) or month_name('short', m % 12), style=sh0.get_style(f'{lc}{yrow + 1}'))
+        for rr in (yrow + 2, yrow + 3):
+            if isinstance(hc.get(rr, {}).get(lc), str): sh0.set_value(f'{nc}{rr}', hc[rr][lc], style=sh0.get_style(f'{lc}{rr}'))
+        sh0.save(); H[nc] = m; inv[m] = nc
+        print(f'coluna {nc} criada para {ym2str(m)}')
 K = load_rows(B, kname, 'A1:F40000')
 D = load_rows(B, aba, f'A1:{max(H, key=CI)}40000')
 valores = {}; coop_sum = collections.defaultdict(float); ct = []
