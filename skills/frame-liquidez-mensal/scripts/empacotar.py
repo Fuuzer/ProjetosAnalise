@@ -47,9 +47,9 @@ if csx and cx and cst:
     keep = sorted(used | {int(re.search(r'xfId="(\d+)"', s).group(1)) for s in ks} | {0})
     rm = {o: n for n, o in enumerate(keep)}
     ks2 = [re.sub(r'xfId="(\d+)"', lambda m: f'xfId="{rm[int(m.group(1))]}"', s) for s in ks]
-    x = (x[:csx.start()] + re.sub(r'count="\d+"', f'count="{len(keep)}"', csx.group(1), 1) + ''.join(xfs[i] for i in keep) + csx.group(3)
+    x = (x[:csx.start()] + re.sub(r'count="\d+"', f'count="{len(keep)}"', csx.group(1), count=1) + ''.join(xfs[i] for i in keep) + csx.group(3)
          + x[csx.end():cx.start()] + cx.group(1) + re.sub(r'xfId="(\d+)"', lambda m: f'xfId="{rm[int(m.group(1))]}"', cx.group(2)) + cx.group(3)
-         + x[cx.end():cst.start()] + re.sub(r'count="\d+"', f'count="{len(ks2)}"', cst.group(1), 1) + ''.join(ks2) + cst.group(3) + x[cst.end():])
+         + x[cx.end():cst.start()] + re.sub(r'count="\d+"', f'count="{len(ks2)}"', cst.group(1), count=1) + ''.join(ks2) + cst.group(3) + x[cst.end():])
     open(p, 'w', encoding='utf8').write(x)
 try:
     from PIL import Image
