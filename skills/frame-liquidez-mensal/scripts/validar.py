@@ -24,10 +24,14 @@ if not a.xlsm: sys.exit(0)
 
 
 def recalc(path):
-    """recalcula com LibreOffice (macro calculateAll) e devolve o caminho do arquivo recalculado"""
+    """recalcula com LibreOffice (macro calculateAll) e devolve o caminho do .xlsx recalculado (None se falhar)"""
     if not shutil.which('soffice'): print('LibreOffice não encontrado: pulei o recálculo.'); return None
     tmp = tempfile.mkdtemp(); out = os.path.join(tmp, os.path.basename(path)); shutil.copy(path, out)
-    prof = os.path.join(tmp, 'prof'); mdir = os.path.join(prof, 'user', 'basic', 'Standard'); os.makedirs(mdir)
+    prof = os.path.join(tmp, 'prof'); mdir = os.path.join(prof, 'user', 'basic', 'Standard')
+    # cria o perfil antes de instalar a macro (perfil montado à mão era descartado pelo LibreOffice)
+    subprocess.run(['soffice', f'-env:UserInstallation=file://{prof}', '--headless', '--terminate_after_init'],
+                   timeout=120, capture_output=True)
+    os.makedirs(mdir, exist_ok=True)
     open(os.path.join(mdir, 'Module1.xba'), 'w').write('''<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE script:module PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "module.dtd">
 <script:module xmlns:script="http://openoffice.org/2000/script" script:name="Module1" script:language="StarBasic">
@@ -36,11 +40,13 @@ Sub Recalc(p As String)
   args(0).Name = "Hidden" : args(0).Value = True
   doc = StarDesktop.loadComponentFromURL(ConvertToURL(p), "_blank", 0, args())
   doc.calculateAll()
-  doc.store()
+  Dim f(0) As New com.sun.star.beans.PropertyValue
+  f(0).Name = "FilterName" : f(0).Value = "Calc MS Excel 2007 XML"
+  doc.storeToURL(ConvertToURL(p &amp; ".recalc.xlsx"), f())
   doc.close(True)
 End Sub
 </script:module>''')
-    open(os.path.join(mdir, 'script.xlb'), 'w').write('''<?xml version="1.0" encoding="UTF-8"?>
+    if not os.path.exists(os.path.join(mdir, 'script.xlb')): open(os.path.join(mdir, 'script.xlb'), 'w').write('''<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE library:library PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "library.dtd">
 <library:library xmlns:library="http://openoffice.org/2000/library" library:name="Standard" library:readonly="false" library:passwordprotected="false">
  <library:element library:name="Module1"/>
@@ -48,7 +54,11 @@ End Sub
     cmd = ['soffice', f'-env:UserInstallation=file://{prof}', '--headless', '--norestore',
            f'macro:///Standard.Module1.Recalc("{out}")']
     subprocess.run(cmd, timeout=1500, capture_output=True)
-    return out
+    # store() não regrava .xlsm no LibreOffice (falhava calado e o script lia os valores antigos):
+    # o resultado vai para um .xlsx à parte; sem ele, avisa em vez de validar valores não recalculados.
+    res = out + '.recalc.xlsx'
+    if not os.path.exists(res): print('ATENÇÃO: o LibreOffice não gravou o recálculo; erros e gráficos NÃO foram conferidos.'); return None
+    return res
 
 
 def grid(f, sheet):
@@ -98,6 +108,7 @@ for cx in sorted(glob.glob(a.frame_dir + '/xl/charts/chart*.xml'), key=lambda p:
         if flag: print(f'     série {v.split("!")[1]}: {", ".join(flag)}  (penúltimo {p}, último {u})')
 if a.anterior:
     ra = recalc(a.anterior)
+    if not ra: sys.exit(0)
     A = grid(ra, PANEL)
     def hdrmap(g):
         out = {}

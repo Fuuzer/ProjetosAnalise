@@ -15,4 +15,5 @@ Nenhum dado é versionado aqui: só código. As planilhas e relatórios (classif
 | `aplicar_export_sas.py` | Cola o Export tratado em DB_sim_capt e DB_sim_IRRBB |
 | `validar.py` | Confere fórmulas, recalcula (LibreOffice) e checa os gráficos |
 | `higienizar.py` | Antes de empacotar: força cálculo automático + recálculo ao abrir, remove nomes quebrados e vínculos externos e põe aviso de cálculo manual no Dash (C5) |
+| `chave_coop.py` | Painel acha a cooperativa pelo código quando o nome mudou na aba de origem (chaves em Aux painel liquidez!D3:M3) e protege 5 células do Dash contra #DIV/0!. Idempotente. |
 | `empacotar.py` | Gera o .xlsm e um .7z menor que 10 MB |
