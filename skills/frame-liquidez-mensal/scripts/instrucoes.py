@@ -87,11 +87,13 @@ def linhas(situacao):
     T('   Virada do ano: as colunas vão até dez/2026. Em jan/2027 é preciso acrescentar 2027 (e confirmar se o cubo continua DCont_25).')
     T('')
     T('6. CONFERÊNCIAS RÁPIDAS DEPOIS DE ATUALIZAR')
+    T('   • Texto tachado (traço sobre as palavras): os arquivos enviados não têm tachado. Se aparecer depois do retrieve, selecione a aba (Ctrl+T),')
+    T('     Ctrl+1 > Fonte > desmarque Tachado. Se voltar a cada retrieve, veja em Smart View > Opções > Estilos de Célula se algum estilo usa fonte tachada e desmarque.')
     T('   • Dash Diagnóstico H2 e Fontes Corporativas K3 mostram a data-base esperada (ex.: 10/26).')
     T('   • Os gráficos do painel vão até a data-base.')
-    T('   • Escolha uma cooperativa com dados (não uma "INC"/incorporada): o painel não deve ter erros de referência ou de valor (REF, VALOR, N/D).')
+    T('   • Escolha uma cooperativa com dados (não uma "INC"/incorporada): o painel não deve mostrar erros de referência, de valor ou de busca.')
     T('   • Em cada aba de dados, a última linha preenchida continua a mesma (ex.: Balanço_25-26 até a linha 28106).')
-    T('   • Linha 330 do painel pode mostrar #DIV/0! em cooperativas sem saldo de Recursos Corporativos: já era assim no Frame original.')
+    T('   • Linha 330 do painel pode mostrar erro de divisão por zero em cooperativas sem saldo de Recursos Corporativos: já era assim no Frame original.')
     return L
 
 

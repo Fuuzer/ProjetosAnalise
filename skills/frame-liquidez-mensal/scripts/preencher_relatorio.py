@@ -62,18 +62,26 @@ for r in sorted(K):
         else: continue
         valores[(r, m)] = v
         if is_coop(b): coop_sum[(ds, m)] += v
-# Cooperativa Total: soma onde fecha no mês de controle (primeiro mês informado que já existe no Frame)
-ctrl = [m for m in meses if m in inv and any(cellnum(D.get(r, {}).get(inv[m])) for r in D if r >= first)]
-if ctrl:
-    m0 = ctrl[0]; ctv = {}; sa = collections.defaultdict(float)
-    for r in K:
-        if r < first: continue
-        b, ds = K[r].get(ecol), K[r].get(dcol)
-        if b == 'Cooperativa Total': ctv[ds] = cellnum(D.get(r, {}).get(inv[m0]))
-        elif is_coop(b): sa[ds] += cellnum(D.get(r, {}).get(inv[m0]))
-    for r, ds in ct:
-        if ds in ctv and abs(ctv[ds] - sa[ds]) <= max(0.5, 1e-6 * abs(ctv[ds])):
-            for m in meses: valores[(r, m)] = coop_sum[(ds, m)]
+# Cooperativa Total: para cada linha, acha a regra (soma das coops da mesma descrição, ou Própria + Terceiros)
+# no mês mais recente ANTERIOR aos meses informados em que o total tem valor; só grava nos meses em que a
+# descrição veio no relatório (senão um relatório incompleto zeraria o total).
+TERC = {'Crédito EQ Fonte Própria': 'Crédito EQ Fonte Terceiros', 'Crédito Não EQ Fonte Própria': 'Crédito Não EQ Fonte Terceiros'}
+hist = sorted((m for m in inv if m < min(meses)), reverse=True)[:6]
+sa = collections.defaultdict(float)
+for r in K:
+    if r >= first and is_coop(K[r].get(ecol)):
+        for m in hist: sa[(K[r].get(dcol), m)] += cellnum(D.get(r, {}).get(inv[m]))
+for r, ds in ct:
+    regras = [[ds]] + ([[ds, TERC[ds]]] if ds in TERC else [])
+    regra = None
+    for m in hist:
+        v = cellnum(D.get(r, {}).get(inv[m]))
+        if not v: continue
+        regra = next((g for g in regras if abs(v - sum(sa[(x, m)] for x in g)) <= max(0.5, 1e-6 * abs(v))), None)
+        break
+    if regra is None: print(f'  Cooperativa Total "{ds}": sem regra que feche no histórico, mantida como está'); continue
+    for m in meses:
+        if ds in descs_m[m]: valores[(r, m)] = sum(coop_sum[(x, m)] for x in regra)
 # validação dos meses que já existem
 for m in meses:
     if m not in inv: print(f'{ym2str(m)}: mês não existe na aba (colunas vão até {ym2str(max(H.values()))})'); continue
