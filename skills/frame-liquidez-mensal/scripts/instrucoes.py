@@ -94,6 +94,18 @@ def linhas(situacao):
     T('   • Escolha uma cooperativa com dados (não uma "INC"/incorporada): o painel não deve mostrar erros de referência, de valor ou de busca.')
     T('   • Em cada aba de dados, a última linha preenchida continua a mesma (ex.: Balanço_25-26 até a linha 28106).')
     T('   • Linha 330 do painel pode mostrar erro de divisão por zero em cooperativas sem saldo de Recursos Corporativos: já era assim no Frame original.')
+    T('')
+    T('7. BLOCO SAS (Simulador de Captação, NML, IRRBB, curva, capital e fluxo de DV)')
+    T('   Abas que recebem: DB_sim_capt (A3 detalhamento, J3 NML/ativo, X3 comparativo) e DB_sim_IRRBB (A1 IRRBB, J1 curva, Q1 capital, X1 fluxo DV).')
+    T('   1) No SAS EG, sessão nova: rode 0.Carrega_Libnames e depois o Export (Simulador_NML) com %let DtPos = último dia do mês (ex.: \'31dez2026\'d).')
+    T('   2) Confira no log: [1/7] a [7/7] criadas, "Arquivo XLSX aberto corretamente" e "O arquivo Excel foi criado corretamente".')
+    T('   3) Envie ao Claude o Export_Tabelas_1.xlsx (/fsdata/gfc/Framework de liquidez/). Ele confere as regras abaixo, trata e cola no Frame.')
+    T('   Regras do IRRBB (o SAS já aplica): só carteiras AG + código de 4 dígitos (agências e centrais; sem Banco, Conglomerado, CONF, CONG e Stress);')
+    T('   NII pela metodologia Padronizada e EVE pela Interna; AG0718 e AG0810 usam a Interna nos dois; resultado = BRL + USD; 104 carteiras por mês.')
+    T('   Conferências do Claude: datas (detalhamento/NML/comparativo/IRRBB/curva no mês; capital 1 mês defasado), coops faltando, limites (coluna J')
+    T('   do comparativo) preenchidos, linhas de Depósitos com ORDEM 0, carteiras novas ou que sumiram no IRRBB.')
+    T('   Atenção ao colar o código SAS: os textos \'Depósitos\' e \'Saldo total de depósitos\' perdem o acento se o código passar pelo Excel;')
+    T('   a versão ajustada usa LIKE \'Dep%sitos\', que funciona com ou sem acento.')
     return L
 
 
