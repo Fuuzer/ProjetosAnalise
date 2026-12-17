@@ -16,4 +16,5 @@ Nenhum dado é versionado aqui: só código. As planilhas e relatórios (classif
 | `validar.py` | Confere fórmulas, recalcula (LibreOffice) e checa os gráficos |
 | `higienizar.py` | Antes de empacotar: força cálculo automático + recálculo ao abrir, remove nomes quebrados e vínculos externos e põe aviso de cálculo manual no Dash (C5) |
 | `chave_coop.py` | Painel acha a cooperativa pelo código quando o nome mudou na aba de origem (chaves em Aux painel liquidez!D3:M3) e protege 5 células do Dash contra #DIV/0!. Idempotente. |
+| `decisoes_nml.py` | Decisões de nov/26: Simulador com a regra do SAS (25% das saídas), NML oficial no Dash D9 com diferença no Detalhamento, Fontes U5 oficial, Simulador limpo e campo do mês do CDI com aviso. Idempotente. |
 | `empacotar.py` | Gera o .xlsm e um .7z menor que 10 MB |
