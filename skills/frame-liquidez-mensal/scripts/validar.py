@@ -62,6 +62,11 @@ def grid(f, sheet):
     return g
 
 
+import zipfile as _zf
+_cp = re.search(r'<calcPr[^>]*>', _zf.ZipFile(a.xlsm).read('xl/workbook.xml').decode('utf8'))
+_cp = _cp.group(0) if _cp else ''
+print('Modo de cálculo salvo:', 'MANUAL (PROBLEMA: o Dash só atualiza ao salvar)' if 'calcMode="manual"' in _cp else 'automático',
+      '| recálculo ao abrir:', 'sim' if 'fullCalcOnLoad="1"' in _cp else 'NÃO (PROBLEMA se a versão não tiver valores calculados)')
 r = recalc(a.xlsm)
 if not r: sys.exit(0)
 wb = load_workbook(r, read_only=True, data_only=True)

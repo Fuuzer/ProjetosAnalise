@@ -14,4 +14,5 @@ Nenhum dado é versionado aqui: só código. As planilhas e relatórios (classif
 | `tratar_export_sas.py` | Confere e trata o Export_Tabelas do SAS (limites do comparativo, ORDEM) |
 | `aplicar_export_sas.py` | Cola o Export tratado em DB_sim_capt e DB_sim_IRRBB |
 | `validar.py` | Confere fórmulas, recalcula (LibreOffice) e checa os gráficos |
+| `higienizar.py` | Antes de empacotar: força cálculo automático + recálculo ao abrir, remove nomes quebrados e vínculos externos e põe aviso de cálculo manual no Dash (C5) |
 | `empacotar.py` | Gera o .xlsm e um .7z menor que 10 MB |

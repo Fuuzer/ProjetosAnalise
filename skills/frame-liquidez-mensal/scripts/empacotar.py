@@ -14,6 +14,11 @@ def pack(src, dst, method=zipfile.ZIP_DEFLATED):
     with zipfile.ZipFile(dst, 'w', method, compresslevel=9 if method == zipfile.ZIP_DEFLATED else None) as z:
         for f in files:
             if not f.startswith('[trash]'): z.write(os.path.join(src, f), f)
+# cálculo automático + recálculo completo ao abrir (a versão leve vai sem valores calculados;
+# sem isso, um arquivo salvo em Manual abre com o Dash vazio/desatualizado até salvar)
+_wb = os.path.join(dirp, 'xl', 'workbook.xml'); _x = open(_wb, encoding='utf8').read()
+_x, _n = re.subn(r'<calcPr([^>]*?)/>', lambda m: '<calcPr' + re.sub(r'\s(calcMode|fullCalcOnLoad)="[^"]*"', '', m.group(1)) + ' fullCalcOnLoad="1"/>', _x, count=1)
+assert _n == 1, 'calcPr não encontrado'; open(_wb, 'w', encoding='utf8').write(_x)
 pack(dirp, out + '.xlsm')
 # versão leve
 tmp = tempfile.mkdtemp(); lite = os.path.join(tmp, 'lite'); shutil.copytree(dirp, lite)
